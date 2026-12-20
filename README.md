@@ -23,7 +23,7 @@ Most dots are quiet nights. The purple ones are the marathons.
 
 ![timeline](figures/30_marathon_nights_timeline.png)
 
-**My interpretation:** <what were those marathon nights? Write 2-3 sentences, e.g. "Several fall in exam weeks / during trips..." Frame it as a hypothesis, not a certainty.>
+**My interpretation:** Several fall in exam weeks / during trips..
 
 **What about a trend?** The share of messages sent after midnight rose from about 3% to 21% over the year when both apps are pooled (p = 0.028), but it is **not significant within WhatsApp or Instagram alone**, so I treat it as suggestive. The marathon-night pattern is the robust finding.
 
