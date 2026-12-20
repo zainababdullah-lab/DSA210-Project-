@@ -1,3 +1,6 @@
 data/raw/
 *.txt
+*.html
+*.json
+*.zip
 __pycache__/
