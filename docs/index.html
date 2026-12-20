@@ -1,1 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After Midnight: a year of texting, in data</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#1d2129;--card:#f4f2fc;--mut:#667085;--p:#7b3fe4;--o:#f2a33a;--g:#cfd0dc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--fg:#e8eaf0;--card:#1a1d27;--mut:#9aa3b2;--g:#3a3f4e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:880px;margin:auto;padding:0 18px 60px}header{text-align:center;padding:56px 0 24px}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);margin:0}h2{margin:44px 0 4px;font-size:1.5rem}.sub{color:var(--mut);margin:0 0 14px}
+.hero{font-size:1.2rem;margin:10px 0 22px}.hero b{color:var(--p)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi,.card{background:var(--card);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:1.7rem;color:var(--p)}.kpi span{color:var(--mut);font-size:.85rem}
+.card{margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{border:1px solid var(--g);background:none;color:var(--fg);border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit;font-size:.85rem}
+.chips button.on{background:var(--p);border-color:var(--p);color:#fff}.lbl{color:var(--mut);font-size:.8rem;margin-right:4px;align-self:center}
+input[type=range]{width:100%;accent-color:var(--p)}.big{font-size:1.1rem}.big b{color:var(--p)}.cv{position:relative;height:280px}
+#cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:2px;overflow-x:auto;padding:4px 0}#cal i{width:12px;height:12px;border-radius:2px;display:block}
+.bar{height:12px;border-radius:6px;background:var(--g);overflow:hidden;display:flex;margin:4px 0 10px}.bar div{height:100%}
+footer{margin-top:50px;color:var(--mut);font-size:.85rem}a{color:var(--p)}</style></head><body><main>
+<header><h1>After Midnight 🌙</h1><p class="hero">10 nights produced <b>half</b> of everything we texted after midnight.</p>
+<p class="sub">A year of my own WhatsApp + Instagram chats with one close contact (Dec 2025 – Dec 2026).</p>
+<div class="kpis" id="kpis"></div></header>
 
+<h2>1. The marathon nights</h2><p class="sub">Is late-night texting a steady habit, or a few huge nights? Drag the slider to define a “marathon”.</p>
+<div class="card"><label>A marathon night = <b id="tv">50</b>+ messages between 00:00 and 05:00</label>
+<input type="range" id="thr" min="10" max="150" value="50"><p class="big" id="mstat"></p><div class="cv"><canvas id="nc"></canvas></div></div>
+
+<h2>2. A day in our life</h2><p class="sub">Filter by app, person and type of day. The bars update instantly.</p>
+<div class="card"><div class="chips" id="f1"></div><div class="chips" id="f2"></div><div class="chips" id="f3"></div>
+<p class="big" id="hstat"></p><div class="cv"><canvas id="hc"></canvas></div></div>
+
+<h2>3. Our year, day by day</h2><p class="sub">Each square is a day; darker means more messages. Hover for the date.</p>
+<div class="card"><div class="chips" id="f4"></div><div id="cal"></div></div>
+
+<h2>4. Who does what</h2><div class="card"><div id="roles"></div></div>
+<footer><p>Built with Python (pandas, SciPy, scikit-learn) and Chart.js. Only aggregated counts are embedded here: no messages, no names. Full statistics (box plots, CLT, bootstrap, six hypothesis tests, regression, clustering) are in the <a href="https://github.com/zainababdullah-lab/DSA210-Project-">repository README</a>.</p></footer></main>
+<script>
+const D={"start":"2025-12-01","wa":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,18,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,4,20,3,0,0,15,0,2,16,0,0,0,0,0,0,0,0,0,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0,52,0,0,0,0,0,0,38,12,0,0,0,0,23,54,24,5,0,0,0,0,0,0,0,0,0,0,0,18,9,3,0,2,3,0,0,0,0,0,0,0,13,27,75,36,48,58,34,0,0,0,0,0,0,0,0,0,2,71,61,124,218,32,19,28,11,35,134,10,104,0,2,0,30,50,70,42,129,0,0,0,0,0,0,0,0,0,29,112,52,190,70,80,3,84,91,33,111,269,137,42,142,113,123,86,142,34,165,157,0,0,0,0,0,0,0,0,0,49,39,156,53,0,0,3,39,1,82,0,0,3,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,25,0,0,6,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44,0,68,28,2,0,0,1,0,81,0,1,71,45,74,131,0,0,0,0,0,0,0,0,0,37,67,41,79,38,98,96,68,97,70,67,35,43,51,61,113,29,43,15,237,85,91,0,0,0,0,0,0,0,0,0,160,254,10,67,97,46,51,104,96,83,77,14,1,137,8,35,17,32,0,0,46,0,0,0,0,0,0,0,0,0,2,182,41,40,61,52,39,6,128,216],"ig":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,121,0,0,54,0,0,0,0,0,3,0,0,77,19,313,75,2,5,4,0,53,26,33,0,2,4,0,0,15,0,0,12,4,57,5,0,4,0,0,0,5,18,20,0,59,2,0,0,0,0,0,7,72,34,0,67,27,52,21,4,24,123,17,333,258,139,158,73,48,34,26,38,74,16,10,0,4,298,14,6,68,0,0,32,0,0,0,0,0,4,0,0,115,4,84,113,39,28,538,16,6,5,127,47,10,8,12,153,8,2,5,0,139,11,65,5,7,6,0,0,13,7,0,1,1,0,0,0,3,0,2,2,2,9,5,3,151,0,1,119,0,18,0,0,0,0,0,0,0,0,0,0,4,0,51,0,0,0,56,0,22,34,0,67,0,36,0,0,0,10,3,2,11,0,141,0,11,20,17,47,1,0,3,121,4,4,0,0,3,2,4,0,0,0,0,7,0,3,5,1,14,6,10,1,2,0,0,0,0,1,0,1,1,1,0,1,0,0,0,3,0,2,1,0,2,0,0,0,3,0,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0],"night":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,100,0,0,0,0,27,0,5,0,0,0,1,87,0,0,5,0,0,15,8,0,0,0,0,0,0,28,5,2,5,2,0,3,0,0,0,8,214,0,0,19,0,2,0,0,0,0,41,0,4,0,0,0,0,0,0,0,7,25,125,2,2,145,1,0,14,81,34,5,1,61,0,0,0,0,30,1,0,0,0,0,15,0,0,0,0,0,0,0,0,0,4,0,55,39,0,1,2,0,1,2,1,0,0,1,0,8,0,0,0,0,0,63,3,5,6,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,33,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,0,5,0,0,0,0,4,3,0,2,0,0,2,0,5,1,0,3,0,0,1,4,1,2,2,25,6,28,56,6,0,0,0,0,0,26,0,0,4,2,28,0,2,0,0,0,0,0,0,0,85,61,5,24,44,42,11,3,0,0,0,1,0,0,4,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,50,31,0,8,0,0,0,0,165,0],"hc":{"WhatsApp":{"Me":[[12,23,12,2,0,0,0,0,0,3,2,21,12,10,96,57,18,84,41,7,84,8,15,61],[39,19,34,17,0,1,0,1,1,32,36,28,28,7,70,54,44,61,25,11,10,2,116,9],[13,40,0,0,0,0,0,0,0,1,68,76,68,101,9,37,78,35,27,19,33,38,62,26],[71,67,0,0,0,0,0,0,1,0,67,21,71,102,84,52,31,12,7,50,21,68,54,82],[84,42,30,13,0,0,0,0,4,54,15,5,35,12,9,57,71,10,36,34,98,68,60,27],[74,88,11,1,0,9,5,0,1,0,3,0,17,6,38,17,49,24,63,11,0,17,43,84],[25,25,37,1,21,0,0,0,0,0,9,21,24,3,50,45,70,10,33,2,51,45,66,38]],"Friend":[[16,35,14,1,0,0,2,0,1,2,1,28,13,10,104,64,19,84,49,16,76,7,8,61],[45,13,25,9,1,0,0,5,0,33,29,28,17,11,47,44,41,56,25,7,8,3,84,11],[13,19,0,0,0,0,0,0,0,0,63,77,61,117,9,32,93,36,19,23,21,31,49,9],[54,47,1,0,0,0,0,0,0,1,59,26,70,66,74,54,24,13,7,37,20,56,46,42],[61,43,23,8,0,0,0,0,10,33,14,6,19,13,8,51,76,12,36,32,75,43,35,25],[45,53,8,4,0,11,8,0,0,1,3,0,10,7,53,20,38,26,52,10,3,20,31,59],[23,16,32,4,13,0,0,0,0,3,14,25,26,1,39,39,41,8,22,4,44,37,72,24]]},"Instagram":{"Me":[[0,1,0,9,61,5,23,20,12,52,54,44,26,2,46,2,0,0,0,0,0,1,2,2],[9,33,19,0,5,4,0,57,15,14,16,45,22,10,0,0,36,0,0,1,2,6,13,10],[3,2,9,4,3,0,4,6,16,77,7,41,30,44,23,14,0,0,0,0,0,0,33,11],[6,26,3,12,0,0,23,7,11,4,0,28,27,60,31,19,2,0,0,0,0,0,3,6],[2,10,6,4,0,1,14,0,2,12,14,4,36,50,0,24,0,1,0,0,1,1,1,1],[0,14,4,13,14,7,12,45,13,17,1,0,16,132,5,1,0,1,0,0,0,0,0,0],[12,34,5,26,1,7,16,57,70,51,9,62,67,191,249,76,0,0,0,3,0,0,9,0]],"Friend":[[0,0,1,15,71,13,32,32,24,43,60,76,38,5,35,0,0,3,5,1,0,0,0,0],[14,39,23,0,4,5,1,57,12,15,17,38,37,9,0,0,20,0,0,7,4,1,17,18],[4,2,7,5,5,0,5,8,28,67,9,52,45,46,23,28,0,0,2,0,1,3,35,9],[3,19,7,19,6,5,24,5,21,8,4,20,30,70,35,15,0,1,0,0,0,0,3,11],[4,13,7,4,0,4,11,3,0,5,15,10,56,66,8,35,0,0,0,0,2,0,3,0],[5,20,5,16,13,12,18,32,10,6,6,0,10,130,4,2,5,3,2,0,0,0,0,0],[14,33,7,19,7,13,23,81,77,49,20,86,73,217,225,66,0,0,0,0,3,0,10,0]]}},"starters":{"Me":113,"Friend":163},"voice":{"WhatsApp":{"Me":2.7,"Friend":36.0},"Instagram":{"Me":5.9,"Friend":33.7}},"total":14548};const $=s=>document.querySelector(s);const cs=getComputedStyle(document.documentElement);const V=k=>cs.getPropertyValue(k).trim();
+Chart.defaults.color=V('--mut');Chart.defaults.font.family='system-ui,sans-serif';
+const S=new Date(D.start+'T00:00:00'),dayStr=i=>{const x=new Date(S);x.setDate(x.getDate()+i);return x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('en-US'),tot=D.wa.map((v,i)=>v+D.ig[i]);
+const share=(a,k)=>sum([...a].sort((x,y)=>y-x).slice(0,k))/sum(a)*100;
+$('#kpis').innerHTML=[[fmt(D.total),'messages'],[fmt(sum(D.night)),'sent after midnight'],[D.night.filter(x=>x>0).length,'nights with late texts'],[D.night.filter(x=>x>=50).length,'marathon nights (50+)']].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
+function chips(id,label,opts,cb){const el=$(id);el.innerHTML=`<span class="lbl">${label}</span>`;opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;if(!i)b.className='on';b.onclick=()=>{[...el.querySelectorAll('button')].forEach(x=>x.className='');b.className='on';cb(o)};el.append(b)})}
+// 1 marathon nights
+const nc=new Chart($('#nc'),{type:'bar',data:{labels:D.night.map((_,i)=>dayStr(i)),datasets:[{data:D.night,backgroundColor:V('--g'),barPercentage:1,categoryPercentage:1}]},
+options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>'Night of '+c[0].label,label:c=>c.parsed.y+' messages after midnight'}}},scales:{x:{ticks:{maxTicksLimit:8,maxRotation:0},grid:{display:false}},y:{title:{display:true,text:'Messages 00:00–05:00'}}}}});
+function upd(){const T=+$('#thr').value;$('#tv').textContent=T;const k=D.night.filter(x=>x>=T).length,s=sum(D.night.filter(x=>x>=T))/sum(D.night)*100;
+$('#mstat').innerHTML=`<b>${k}</b> marathon night${k==1?'':'s'} hold <b>${s.toFixed(0)}%</b> of all ${fmt(sum(D.night))} after-midnight messages. The 10 busiest nights hold <b>${share(D.night,10).toFixed(0)}%</b>, but the 10 busiest days hold only <b>${share(tot,10).toFixed(0)}%</b> of all messages.`;
+nc.data.datasets[0].backgroundColor=D.night.map(x=>x>=T?V('--p'):V('--g'));nc.update()}$('#thr').oninput=upd;upd();
+// 2 hours
+const F={p:'All',w:'Both',d:'All'},hch=new Chart($('#hc'),{type:'bar',data:{labels:[...Array(24).keys()].map(h=>String(h).padStart(2,'0')+':00'),datasets:[{data:[],backgroundColor:V('--p')}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'Messages'}}}}});
+function hupd(){const a=Array(24).fill(0);for(const p of ['WhatsApp','Instagram'])if(F.p=='All'||F.p==p)for(const w of ['Me','Friend'])if(F.w=='Both'||F.w==w)D.hc[p][w].forEach((row,dw)=>{if(F.d=='All'||(F.d=='Weekdays'&&dw<5)||(F.d=='Weekend'&&dw>=5))row.forEach((v,h)=>a[h]+=v)});
+const pk=a.indexOf(Math.max(...a));hch.data.datasets[0].data=a;hch.data.datasets[0].backgroundColor=a.map((_,h)=>h<5?V('--o'):V('--p'));hch.update();
+$('#hstat').innerHTML=`Peak hour: <b>${String(pk).padStart(2,'0')}:00</b> · after-midnight share: <b>${(sum(a.slice(0,5))/sum(a)*100).toFixed(1)}%</b> <span class="sub">(orange bars)</span>`}
+chips('#f1','App',['All','WhatsApp','Instagram'],v=>{F.p=v;hupd()});chips('#f2','Person',['Both','Me','Friend'],v=>{F.w=v;hupd()});chips('#f3','Days',['All','Weekdays','Weekend'],v=>{F.d=v;hupd()});hupd();
+// 3 calendar
+const cal=$('#cal');function cupd(m){const a=D.wa.map((v,i)=>m=='WhatsApp'?v:m=='Instagram'?D.ig[i]:v+D.ig[i]),mx=Math.max(...a)*.85;
+cal.innerHTML=a.map((v,i)=>`<i title="${dayStr(i)}: ${v} messages" style="background:${v?`color-mix(in srgb,${V('--p')} ${Math.min(100,18+v/mx*82)}%,transparent)`:V('--card')}"></i>`).join('')}
+chips('#f4','App',['All','WhatsApp','Instagram'],cupd);cupd('All');
+// 4 roles
+const stN=D.starters.Me+D.starters.Friend,pc=D.starters.Friend/stN*100;
+const row=(t,m,f)=>`<p style="margin:10px 0 0"><b>${t}</b></p><div class="bar"><div style="width:${m}%;background:var(--p)"></div><div style="width:${f}%;background:var(--o)"></div></div>`;
+$('#roles').innerHTML=`<p class="sub">Purple = me, orange = my friend.</p>`+row(`Who starts the conversation? (${stN} conversations)`,100-pc,pc)+`<p class="sub">Me ${(100-pc).toFixed(0)}% · Friend ${pc.toFixed(0)}%</p>`+
+['WhatsApp','Instagram'].map(p=>`<p style="margin:10px 0 0"><b>Voice notes on ${p}</b> (share of each person’s messages)</p><div class="bar"><div style="width:${D.voice[p].Me}%;background:var(--p)"></div></div><div class="bar"><div style="width:${D.voice[p].Friend}%;background:var(--o)"></div></div><p class="sub">Me ${D.voice[p].Me.toFixed(1)}% · Friend ${D.voice[p].Friend.toFixed(1)}%</p>`).join('');
+</script></body></html>
