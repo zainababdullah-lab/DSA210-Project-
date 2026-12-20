@@ -1,0 +1,5 @@
+,who,n,mean,median,variance,std,skewness,IQR_outliers_%
+words per message,Friend,7144.0,5.97,3.0,1321.94,36.36,58.99,10.06
+words per message,Me,7404.0,10.28,3.0,32852.79,181.25,38.41,6.23
+reply time (min),Friend,3882.0,6.83,0.22,1037.15,32.2,6.92,12.98
+reply time (min),Me,3908.0,5.32,0.23,655.85,25.61,7.75,12.15

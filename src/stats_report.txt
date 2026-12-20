@@ -1,0 +1,45 @@
+DESCRIPTIVE STATISTICS
+                               n   mean  median  variance     std  skewness  IQR_outliers_%
+                  who                                                                      
+words per message Friend  7144.0   5.97    3.00   1321.94   36.36     58.99           10.06
+                  Me      7404.0  10.28    3.00  32852.79  181.25     38.41            6.23
+reply time (min)  Friend  3882.0   6.83    0.22   1037.15   32.20      6.92           12.98
+                  Me      3908.0   5.32    0.23    655.85   25.61      7.75           12.15
+
+CLT: raw reply-time skewness 7.34 -> skewness of sample means (n=30) 1.42
+
+REGRESSION 1 (my daily msgs ~ friend's daily msgs): slope=0.975, R2=0.899, p=4.57e-97, n=193 days
+REGRESSION 2 (monthly late-night % ~ month): slope=1.73 pts/month, R2=0.396, p=0.0283, n=12 months
+
+BOOTSTRAP 95% CIs
+  Me: median reply (min): 0.23 [0.22, 0.25]
+  Me: late-night %: 15.55 [14.74, 16.37]
+  Me: mean words: 10.28 [6.49, 14.87]
+  Friend: median reply (min): 0.22 [0.20, 0.23]
+  Friend: late-night %: 14.52 [13.70, 15.33]
+  Friend: mean words: 5.97 [5.28, 6.98]
+
+HYPOTHESIS TESTS
+                                    hypothesis                    test  p_value                                                          effect  sig_0.05  sig_Bonferroni(0.0083)
+                     H1 message length differs          Mann-Whitney U 4.25e-01                                             median 3 vs 3 words     False                   False
+                        H2 reply speed differs          Mann-Whitney U 6.26e-01                                         median 0.23 vs 0.22 min     False                   False
+              H3 conversation starts are 50/50     Binomial exact test 3.11e-03                                     friend starts 163/276 = 59%      True                    True
+H4 late-night share differs weekday vs weekend Chi-square independence 3.07e-02                                  weekday 14.6% vs weekend 16.0%      True                   False
+                   H5 attachment share differs Chi-square independence 0.00e+00                                         me 7.3% vs friend 36.6%      True                    True
+          H6 reply time differs by time of day          Kruskal-Wallis 3.02e-27 medians: Night 0.27, Morning 0.20, Afternoon 0.17, Evening 0.27      True                    True
+
+CLUSTERING: best k = 4 (silhouette 0.27); silhouettes: k=2: 0.25, k=3: 0.26, k=4: 0.27, k=5: 0.24, k=6: 0.24
+                Messages/day  Late-night share  Friend's share  Avg words  Attachment share  days
+type                                                                                             
+Burst days            105.36              0.06            0.46       6.65              0.28    95
+Long-text days         24.20              0.00            0.57     126.57              0.25     5
+Night-owl days         68.22              0.71            0.50       8.08              0.17    27
+Typical days           37.88              0.05            0.56       7.54              0.08    66
+
+CORRELATIONS (daily)
+                  Messages/day  Late-night share  Friend's share  Avg words  Attachment share
+Messages/day              1.00              0.01           -0.15      -0.10              0.16
+Late-night share          0.01              1.00            0.08      -0.03             -0.04
+Friend's share           -0.15              0.08            1.00       0.18             -0.35
+Avg words                -0.10             -0.03            0.18       1.00             -0.04
+Attachment share          0.16             -0.04           -0.35      -0.04              1.00
