@@ -1,7 +1,0 @@
-hypothesis,H0,test,statistic,p_value,effect,sig_0.05,sig_Bonferroni(0.0083)
-H1 message length differs,same distribution of words/message,Mann-Whitney U,26646851.0,4.25e-01,median 3 vs 3 words,False,False
-H2 reply speed differs,same distribution of reply times,Mann-Whitney U,7633513.5,6.26e-01,median 0.23 vs 0.22 min,False,False
-H3 conversation starts are 50/50,P(friend starts) = 0.5,Binomial exact test,163.0,3.11e-03,friend starts 163/276 = 59%,True,True
-H4 late-night share differs weekday vs weekend,late-night share independent of weekend,Chi-square independence,4.67,3.07e-02,weekday 14.6% vs weekend 16.0%,True,False
-H5 attachment share differs,attachment share independent of sender,Chi-square independence,1845.717,0.00e+00,me 7.3% vs friend 36.6%,True,True
-H6 reply time differs by time of day,same reply-time distribution in all 4 blocks,Kruskal-Wallis,126.534,3.02e-27,"medians: Night 0.27, Morning 0.20, Afternoon 0.17, Evening 0.27",True,True
