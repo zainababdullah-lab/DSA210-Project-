@@ -2,7 +2,7 @@
 <p align="center"><b>10 nights produced half of everything we texted after midnight.</b><br>
 14,500 messages · WhatsApp + Instagram · Dec 2025 - Dec 2026</p>
 
-### 👉 [**Open the interactive version**](https://zainababdullah-lab.github.io/DSA210-Project-/) (sliders, filters, hover calendar)
+### 👉 [**Open the interactive version**](https://zainababdullah-lab.github.io/DSA210-Project-/) 
 
 ![concentration](figures/29_marathon_concentration.png)
 
